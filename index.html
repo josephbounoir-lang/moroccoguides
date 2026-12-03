@@ -521,49 +521,12 @@
 
     .connect-card .btn-gold { align-self: flex-start; margin-top: auto; }
 
-    /* فتحة Substack: صاحب الموقع كيلصق كود التضمين ديالو هنا */
+    /* فتحة Substack: كود التضمين الحقيقي ديال Morocco Guides */
     #substack-embed {
-      min-height: 60px;
-      background: var(--sand);
-      border: 2px dashed var(--gold);
-      border-radius: 12px;
-      padding: 18px;
       margin-top: auto;
     }
 
-    #substack-embed iframe { width: 100%; border: 0; display: block; }
-
-    .sub-form .sub-label {
-      display: block;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
-
-    .sub-row { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .sub-row input {
-      flex: 1 1 190px;
-      font: inherit;
-      font-size: 1rem;
-      padding: 12px 16px;
-      min-height: 48px;
-      border: 1.5px solid var(--sand-deep);
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--ink);
-    }
-
-    .sub-row input:focus {
-      outline: 2px solid var(--gold);
-      outline-offset: 1px;
-      border-color: var(--gold);
-    }
-
-    .sub-row .btn-gold { border: 0; cursor: pointer; font: inherit; font-weight: 700; align-self: auto; margin-top: 0; }
-
-    .sub-note { font-size: 0.85rem; color: var(--muted); margin: 10px 0 0 !important; }
+    #substack-embed iframe { width: 100%; display: block; }
 
     /* ---------- بطاقة الجيب المجانية: معاينة مطبوعة داخل الصفحة ---------- */
     .pocket-wrap {
@@ -1608,22 +1571,9 @@
           <div class="connect-card">
             <h3>Never pay the tourist price again</h3>
             <p>Join the list and we'll email you every time prices are re-checked or a new Morocco guide comes out.</p>
-            <!--
-              ✂️ هنا فين كتلصق كود Substack ديالك:
-              1) فـ Substack ديالك، سير لـ Settings ← Embed وانسخ كود التضمين (iframe).
-              2) الصقو داخل هاد الصندوق #substack-embed وعوّض بيه النموذج <form> اللي تحت —
-                 النموذج غير بلاصة مؤقتة حتى تلصق الكود الحقيقي.
-              3) ملي يتلصق الكود، الاشتراكات كيتجمعو مباشرة فـ Substack ديالك.
-            -->
+            <!-- تضمين Substack الحقيقي: الاشتراكات كيتجمعو مباشرة فـ Morocco Guides على Substack -->
             <div id="substack-embed">
-              <form class="sub-form" id="sub-form">
-                <label class="sub-label" for="sub-email">Your email address</label>
-                <div class="sub-row">
-                  <input type="email" id="sub-email" name="email" placeholder="you@example.com" autocomplete="email" required>
-                  <button type="submit" class="btn-gold small">Subscribe</button>
-                </div>
-                <p class="sub-note" id="sub-note">One email when something changes. No spam, ever — unsubscribe any time.</p>
-              </form>
+              <iframe src="https://moroccoguides.substack.com/embed" width="480" height="320" style="border: 1px solid #EEE; background: white" frameborder="0" scrolling="no" title="Subscribe to Morocco Guides on Substack"></iframe>
             </div>
           </div>
 
@@ -2303,21 +2253,6 @@
       });
     })();
 
-    // ---------- نموذج الاشتراك بالإيميل ----------
-    // هاد النموذج غير بلاصة مؤقتة: ملي صاحب الموقع يلصق كود Substack الحقيقي
-    // داخل #substack-embed، النموذج كيتحيّد والاشتراك كيولي مباشر فـ Substack.
-    // حتى لداك الوقت، الزر كيخبر الزائر بصراحة بلي التسجيل غادي يفتح قريبا — بلا نجاح وهمي.
-    (function () {
-      var form = document.getElementById("sub-form");
-      if (!form) return;
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var note = document.getElementById("sub-note");
-        if (note) {
-          note.textContent = "Almost there — email signup opens with the next price update. Thank you for your patience!";
-        }
-      });
-    })();
   </script>
 </body>
 </html>

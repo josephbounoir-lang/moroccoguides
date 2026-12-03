@@ -14,6 +14,14 @@
   <!-- رابط الموقع: هذا هو الدومين الجديد -->
   <meta property="og:url" content="https://moroccoguides.me/">
   <link rel="canonical" href="https://moroccoguides.me/">
+  <!-- Google tag (gtag.js) — Google Analytics 4: Morocco Guides (G-9H4V81L7VG) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9H4V81L7VG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-9H4V81L7VG');
+  </script>
   <!-- خطوط: Marcellus للعناوين اللاتينية و Amiri للمسات العربية -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -926,11 +934,11 @@
     }
 
     /* ---------- حالات hover / press مصقولة ---------- */
-    .card, .guide-card, .book, .box {
+    .card, .guide-card, .book, .box, .dash-card {
       transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .card:hover, .guide-card:hover, .book:hover {
+    .card:hover, .guide-card:hover, .book:hover, .dash-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 12px 28px rgba(46, 42, 38, 0.14);
     }
@@ -1064,6 +1072,52 @@
 
     .stops .loop-close::after { display: none; }
 
+    /* ---------- لوحة التحكم (للمالك فقط): بطاقات الروابط الخارجية ---------- */
+    .article.wide { max-width: 860px; }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 0 0 28px;
+    }
+
+    @media (min-width: 640px) {
+      .dash-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .dash-card {
+      display: block;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 2px 10px rgba(46, 42, 38, 0.08);
+      text-decoration: none;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .dash-card .dc-emoji { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+
+    .dash-card h3 { margin: 0 0 6px; font-size: 1.25rem; color: var(--terra); }
+
+    .dash-card p { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+
+    .dash-card .dc-open { font-weight: 700; color: var(--green); }
+
+    @media (prefers-color-scheme: dark) {
+      .dash-card .dc-open { color: var(--gold); }
+    }
+
+    .dash-card:hover .dc-open { text-decoration: underline; }
+
+    .dash-list { padding-left: 20px; margin: 8px 0; }
+    .dash-list li { margin: 8px 0; }
+
+    /* رابط لوحة التحكم في التذييل: صغير وهادئ، للمالك فقط */
+    .owner-link { font-size: 0.82rem; color: var(--muted); text-decoration: none; }
+    .owner-link:hover { color: var(--terra); text-decoration: underline; }
+
     /* شريط التنقّل في الهاتف: كيلتف على سطرين بدل التمرير الجانبي */
     @media (max-width: 640px) {
       .topnav-inner { flex-wrap: wrap; overflow-x: visible; padding: 6px 12px; }
@@ -1090,7 +1144,7 @@
       .view { animation: none; }
       .reveal.in { animation: none; }
       .sticky-buy { animation: none; }
-      .card, .guide-card, .book, .box, .planner button.chip { transition: none; }
+      .card, .guide-card, .book, .box, .dash-card, .planner button.chip { transition: none; }
     }
 
     /* ---------- الشاشات الأكبر ---------- */
@@ -2103,11 +2157,43 @@
     // الصفحات: home (الرئيسية) · marrakech (مركز المدينة) · airport-taxi · bus-19 · petit-taxi · rabat-airport · safety
     var VIEWS = ["home", "marrakech", "airport-taxi", "bus-19", "petit-taxi", "rabat-airport", "safety"];
 
+    // ---------- Google Analytics 4: مشاهدة صفحة لكل تغيير عرض ----------
+    // التحميل الأول كيتحسب تلقائيا من gtag('config', ...) فالرأس؛
+    // هنا كنصيفطو page_view غير ملي كيتبدّل العرض فعلا داخل الموقع (بلا إعادة تحميل)
+    var VIEW_TITLES = {
+      "home": "Morocco Guides — What You'll Actually Pay",
+      "marrakech": "Marrakech — getting around the Red City — Morocco Guides",
+      "airport-taxi": "How much is a taxi from Marrakech airport to the medina? — Morocco Guides",
+      "bus-19": "How do I get from Marrakech airport to the medina for 30 DH? — Morocco Guides",
+      "petit-taxi": "What is a petit taxi in Marrakech? — Morocco Guides",
+      "rabat-airport": "How much is a taxi from Rabat Airport to the city? — Morocco Guides",
+      "safety": "Morocco Scams & Safety Guide — Morocco Guides"
+    };
+    var lastTrackedView = null;
+
+    function trackView(name) {
+      if (lastTrackedView === name) return;
+      if (lastTrackedView === null) {
+        // أول عرض = تحميل الصفحة، وGA صيفط page_view ديالو من config
+        lastTrackedView = name;
+        return;
+      }
+      lastTrackedView = name;
+      if (typeof gtag === "function") {
+        gtag("event", "page_view", {
+          page_title: VIEW_TITLES[name] || document.title,
+          page_location: window.location.href,
+          page_path: "/" + (name === "home" ? "" : name)
+        });
+      }
+    }
+
     function showView(name) {
       if (VIEWS.indexOf(name) === -1) name = "home";
       VIEWS.forEach(function (v) {
         document.getElementById("view-" + v).hidden = (v !== name);
       });
+      trackView(name);
       window.scrollTo(0, 0);
     }
 
@@ -2116,6 +2202,7 @@
       VIEWS.forEach(function (v) {
         document.getElementById("view-" + v).hidden = (v !== "home");
       });
+      trackView("home");
     }
 
     function route() {
